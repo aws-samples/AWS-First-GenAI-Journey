@@ -1,6 +1,6 @@
 import streamlit as st 
 import libs as glib 
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 import base
 
 # Set the page configuration

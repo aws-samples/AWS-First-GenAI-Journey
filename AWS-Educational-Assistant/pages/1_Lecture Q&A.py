@@ -1,6 +1,6 @@
 import streamlit as st
 import Libs as glib
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 def initialize_session_state():
     """Initialize session state variables"""

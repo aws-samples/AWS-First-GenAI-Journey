@@ -15,7 +15,6 @@ langchain-experimental==0.3.4
 
 # Document processing
 pypdf==7.2.0
-PyPDF2==3.0.1
 
 # Data
 python-dotenv==1.2.2

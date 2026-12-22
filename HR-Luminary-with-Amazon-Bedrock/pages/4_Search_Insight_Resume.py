@@ -1,6 +1,6 @@
 import streamlit as st
 import recruitment_lib as glib
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.callbacks import StreamlitCallbackHandler
 import time
