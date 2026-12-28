@@ -2,7 +2,7 @@ import streamlit as st
 from streamlit_extras.colored_header import colored_header
 from streamlit_extras.app_logo import add_logo
 import recruitment_lib as glib
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.callbacks import StreamlitCallbackHandler
 import time

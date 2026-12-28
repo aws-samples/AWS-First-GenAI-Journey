@@ -8,13 +8,13 @@
 # =============================================================================
 
 # AWS SDK
-boto3==1.35.58
-botocore==1.35.58
-s3transfer==0.10.4
+boto3==1.43.28
+botocore==1.43.28
+s3transfer==0.18.0
 awscli==1.45.28
 
 # Web interface
-streamlit==1.54.0
+streamlit==1.66.1
 
 # Image processing (CVE-sensitive — update here when new CVE drops)
 Pillow==13.0.0

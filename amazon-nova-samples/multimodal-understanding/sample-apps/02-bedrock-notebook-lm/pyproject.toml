@@ -7,11 +7,12 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-gradio = "^5.5.0"
-pypdf = "^5.1.0"
+gradio = "^6.16.0"
+pypdf = "^7.2.0"
 scipy = "^1.14.1"
-langchain-aws = "^0.2.7"
+langchain-aws = "^1.10.0"
 loguru = "^0.7.2"
+pydub = "^0.25.1"
 
 
 [build-system]
