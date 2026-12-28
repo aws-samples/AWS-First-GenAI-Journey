@@ -223,7 +223,7 @@ with left_col:
             st.session_state.clear_subject = ""
             st.session_state.clear_audience = "High School Students"
             st.session_state.generated_content = ""
-            st.experimental_rerun()
+            st.rerun()
 
 # Display generated content
 if st.session_state.generated_content:

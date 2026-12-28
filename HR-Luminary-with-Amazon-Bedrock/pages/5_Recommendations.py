@@ -289,7 +289,7 @@ def main():
         
     elif clear_button:
         st.cache_data.clear()
-        st.experimental_rerun()
+        st.rerun()
     
     if not uploaded_file:
         st.info("👆 Please upload a PDF file to begin the analysis.")

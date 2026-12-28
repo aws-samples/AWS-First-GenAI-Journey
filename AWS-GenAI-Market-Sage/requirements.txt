@@ -6,6 +6,7 @@ pandas==2.2.1
 plotly==5.16.0
 prophet==1.1.5
 numpy>=1.25.0,<3.0
+pyarrow==25.0.1  # pyarrow 26+ needs numpy 2; keeps numpy 1.x installs working
 scikit-learn==1.5.1
 bs4==0.0.2
 streamlit-chat==0.1.1

@@ -211,7 +211,7 @@ def main():
         
         if clear_button:
             st.session_state.chat_history = []
-            st.experimental_rerun()
+            st.rerun()
         
         if submit_button and input_text:
             with st.spinner("Analyzing..."):

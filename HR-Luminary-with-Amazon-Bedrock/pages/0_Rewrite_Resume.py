@@ -167,7 +167,7 @@ class AnalysisTab:
 
         if clear_button:
             st.session_state.current_analysis = None
-            st.experimental_rerun()
+            st.rerun()
 
 class HistoryTab:
     """History Tab Component"""
