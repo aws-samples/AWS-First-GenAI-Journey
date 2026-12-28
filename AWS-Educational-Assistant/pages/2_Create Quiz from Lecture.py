@@ -210,7 +210,7 @@ class QuizApp:
                         )
                 with col2:
                     if st.button("🔄 Generate More Questions"):
-                        st.experimental_rerun()
+                        st.rerun()
             else:
                 st.markdown("""
                     <div class="error-message">
