@@ -8,7 +8,7 @@ from datetime import date
 from datetime import datetime, timedelta
 import pandas as pd
 import os
-from vnstock3 import Vnstock
+import yfinance as yf
 from bs4 import BeautifulSoup
 import re
 import requests
@@ -171,14 +171,27 @@ def get_stock_ticker(question):
 
     return company_name, company_ticker
 
+# Vietnamese tickers are listed on Yahoo Finance with an exchange suffix:
+# HOSE -> ".VN", HNX -> ".HN". Default to HOSE when no suffix is given.
+def to_yahoo_symbol(ticker):
+    ticker = ticker.strip().upper()
+    return ticker if "." in ticker else f"{ticker}.VN"
+
 # get stock history of the company in 3 years
 def get_stock_price(ticker, history=1000):
     with open("company.json", 'a') as file:
         file.write(f'\nget stock price for ticker: {ticker}')
     today = date.today()
     start_date = today - timedelta(days=history)
-    stock = Vnstock().stock(symbol=ticker.strip(), source='TCBS')
-    data = stock.quote.history(start=start_date.strftime('%Y-%m-%d'),end=today.strftime('%Y-%m-%d'))
+    data = yf.Ticker(to_yahoo_symbol(ticker)).history(
+        start=start_date.strftime('%Y-%m-%d'),
+        end=(today + timedelta(days=1)).strftime('%Y-%m-%d'),
+    )
+    if data.empty:
+        return f"No price data found for ticker {ticker}"
+    data = data.reset_index()[["Date", "Open", "High", "Low", "Close", "Volume"]]
+    data.columns = ["time", "open", "high", "low", "close", "volume"]
+    data["time"] = data["time"].dt.strftime('%Y-%m-%d')
     return data
 
 # Function to safely get data and handle exceptions
@@ -189,29 +202,36 @@ def safe_get_data(func, *args, **kwargs):
         print(f"Error getting data: {e}")
         return pd.DataFrame()
 
+RATIO_FIELDS = [
+    "currency", "marketCap", "trailingPE", "forwardPE", "priceToBook", "trailingEps",
+    "returnOnEquity", "returnOnAssets", "profitMargins", "operatingMargins",
+    "grossMargins", "debtToEquity", "currentRatio", "quickRatio",
+    "dividendYield", "payoutRatio", "beta", "revenueGrowth", "earningsGrowth",
+]
+
+def get_financial_ratios(stock):
+    info = stock.info or {}
+    ratios = {field: info.get(field) for field in RATIO_FIELDS if info.get(field) is not None}
+    return pd.DataFrame([ratios]) if ratios else pd.DataFrame()
+
 # Function to get financial data
 def get_financial_data(ticker):
-    # Create a stock object for financial data
-    ticker = ticker.strip().upper()
-    stock_finance = Vnstock().stock(symbol=ticker, source='VCI')
-    
+    stock = yf.Ticker(to_yahoo_symbol(ticker))
+
     # Create a dictionary to store all dataframes
     company_data = {
-        'Balance Sheet Yearly': safe_get_data(stock_finance.finance.balance_sheet, period='year', lang='en'),
-        'Balance Sheet Quarterly': safe_get_data(stock_finance.finance.balance_sheet, period='quarter', lang='en'),
-        'Income Statement Yearly': safe_get_data(stock_finance.finance.income_statement, period='year', lang='en'),
-        'Income Statement Quarterly': safe_get_data(stock_finance.finance.income_statement, period='quarter', lang='en'),
-        'Cash Flow Yearly': safe_get_data(stock_finance.finance.cash_flow, period='year', lang='en'),
-        'Cash Flow Quarterly': safe_get_data(stock_finance.finance.cash_flow, period='quarter', lang='en'),
-        'Financial Ratios Yearly': safe_get_data(stock_finance.finance.ratio, period='year', lang='en'),
-        'Financial Ratios Quarterly': safe_get_data(stock_finance.finance.ratio, period='quarter', lang='en'),
+        'Balance Sheet Yearly': safe_get_data(lambda: stock.balance_sheet),
+        'Balance Sheet Quarterly': safe_get_data(lambda: stock.quarterly_balance_sheet),
+        'Income Statement Yearly': safe_get_data(lambda: stock.income_stmt),
+        'Income Statement Quarterly': safe_get_data(lambda: stock.quarterly_income_stmt),
+        'Cash Flow Yearly': safe_get_data(lambda: stock.cashflow),
+        'Cash Flow Quarterly': safe_get_data(lambda: stock.quarterly_cashflow),
+        'Financial Ratios (Current)': safe_get_data(get_financial_ratios, stock),
     }
     return company_data
 
 def get_financial_statements(ticker):
-    stock = Vnstock().stock(symbol=ticker.upper(), source='VCI')
-    data = stock.finance.balance_sheet(period='year', lang='en')
-    return data
+    return yf.Ticker(to_yahoo_symbol(ticker)).balance_sheet
 
 # Script to scrap top5 googgle news for given company name
 def google_query(search_term):
@@ -376,8 +396,9 @@ tools = [
                 1. Balance Sheet (Yearly and Quarterly)
                 2. Income Statement (Yearly and Quarterly)
                 3. Cash Flow Statement (Yearly and Quarterly)
-                4. Financial Ratios (Yearly and Quarterly)
-                Each report is provided in English and includes both annual and quarterly data.
+                4. Financial Ratios (current snapshot: valuation, profitability, leverage, dividends)
+                Reports come from Yahoo Finance in English; statements include annual and quarterly data.
+                Statements may be empty for smaller or HNX-listed companies.
                 Use this data to conduct in-depth financial analysis, assess the company's financial health, 
                 track performance trends, and evaluate key financial metrics over time.
         """

@@ -162,7 +162,7 @@ if(infoType == 'PTCB'):
         st.markdown('**Loại báo giá**: ' + info.get('quoteType', ''))        
         start = dt.datetime.today()-dt.timedelta(365)
         end = dt.datetime.today()
-        df = yf.download(ticker,start,end)
+        df = yf.download(ticker, start, end, auto_adjust=False, multi_level_index=False)
         df = df.reset_index()
         fig = go.Figure(
                 data=go.Scatter(x=df['Date'], y=df['Adj Close'])
@@ -229,7 +229,7 @@ else:
         
     start = dt.datetime.today()-dt.timedelta(numYearMA * 365)
     end = dt.datetime.today()
-    dataMA = yf.download(ticker,start,end)
+    dataMA = yf.download(ticker, start, end, auto_adjust=False, multi_level_index=False)
     df_ma = calcMovingAverage(dataMA, windowSizeMA)
     df_ma = df_ma.reset_index()
         
@@ -277,7 +277,7 @@ else:
     
     startMACD = dt.datetime.today()-dt.timedelta(numYearMACD * 365)
     endMACD = dt.datetime.today()
-    dataMACD = yf.download(ticker,startMACD,endMACD)
+    dataMACD = yf.download(ticker, startMACD, endMACD, auto_adjust=False, multi_level_index=False)
     df_macd = calc_macd(dataMACD)
     df_macd = df_macd.reset_index()
    
@@ -351,7 +351,7 @@ else:
     
     startBoll= dt.datetime.today()-dt.timedelta(numYearBoll * 365)
     endBoll = dt.datetime.today()
-    dataBoll = yf.download(ticker,startBoll,endBoll)
+    dataBoll = yf.download(ticker, startBoll, endBoll, auto_adjust=False, multi_level_index=False)
     df_boll = calcBollinger(dataBoll, windowSizeBoll)
     df_boll = df_boll.reset_index()
     figBoll = go.Figure()
