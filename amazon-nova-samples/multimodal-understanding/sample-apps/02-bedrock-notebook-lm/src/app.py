@@ -140,7 +140,6 @@ demo = gr.Interface(
     title=APP_TITLE,
     description=UI_DESCRIPTION,
     fn=generate_podcast,
-    theme=gr.themes.Monochrome(primary_hue=gr.themes.colors.orange),
     inputs=[
         gr.Dropdown(
             label=UI_INPUTS["models"]["label"],  # Step 4: Tone
@@ -188,7 +187,7 @@ demo = gr.Interface(
         ),
         gr.Markdown(label=UI_OUTPUTS["transcript"]["label"]),
     ],
-    allow_flagging=UI_ALLOW_FLAGGING,
+    flagging_mode=UI_ALLOW_FLAGGING,
     api_name=UI_API_NAME,
     # theme=gr.themes.Ocean(),
     concurrency_limit=UI_CONCURRENCY_LIMIT,
@@ -196,4 +195,9 @@ demo = gr.Interface(
 )
 
 if __name__ == "__main__":
-    demo.launch(show_api=UI_SHOW_API, server_name="0.0.0.0")
+    # Gradio 6: theme moved to launch(); show_api was replaced by footer_links
+    demo.launch(
+        theme=gr.themes.Monochrome(primary_hue=gr.themes.colors.orange),
+        footer_links=["api", "gradio", "settings"] if UI_SHOW_API else ["gradio", "settings"],
+        server_name="0.0.0.0",
+    )

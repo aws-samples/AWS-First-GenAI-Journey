@@ -2,7 +2,7 @@
 
 # Project-specific (direct deps only; transitive deps resolved by pip)
 aioboto3==13.0.1
-datasets==2.19.2
+datasets==5.0.1
 matplotlib==3.8.4
 numpy==1.26.4
 palettable==3.3.3
