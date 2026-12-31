@@ -2,12 +2,12 @@
 
 # Project-specific — financial data & analytics
 yfinance==1.9.0
-pandas==2.2.1
+pandas==2.3.3
 plotly==5.16.0
-prophet==1.1.5
-numpy==1.26.4
-pyarrow==26.0.1  # pyarrow 26+ needs numpy 2; this project pins numpy 1.26
-scikit-learn==1.5.1
+prophet==1.1.7
+numpy==2.3.5
+pyarrow==26.0.1  # needs numpy 2 (fails at import with numpy 1.x)
+scikit-learn==1.7.2
 bs4==0.0.2
 streamlit-chat==0.1.1
 pandas-datareader==0.10.0
